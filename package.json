@@ -23,6 +23,7 @@
     "build-storybook": "storybook build -o storybook-static --quiet",
     "check:components": "node scripts/check-components.mjs",
     "check:stories": "node scripts/check-stories.mjs",
+    "check:impact": "node scripts/check-impact.mjs",
     "kb:inbox": "node scripts/kb-decisions.mjs --list",
     "test": "node --test --test-reporter=spec scripts/*.test.mjs",
     "typecheck": "tsc --noEmit",

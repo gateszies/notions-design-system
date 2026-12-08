@@ -10,6 +10,7 @@ Each row is a habit of prototype code and what the production version does inste
 |---|---|---|---|
 | `p-[13px]`, `w-[120%]` | `px-4`, `h-control-md`, `size-icon-sm` | A one-off value is a design decision nobody made. If the scale is missing a size, add a token. | `arbitrary-value` |
 | `#ff550c`, `rgba(0,0,0,.5)` | `bg-surface-raised`, `text-ink-subtle` | Raw colors ignore the theme and drift from the palette. | `raw-color` |
+| `bg-surface-muted`, `var(--focus-ring-width)` | Names from `dist/theme.css` and `dist/tokens.css` | A name that sounds right but was never defined renders as nothing. The check looks each name up in the token files. | `unknown-token` |
 | `var(--color-poppy-400)` | `var(--color-focus)` | Primitives are the palette, not decisions. Semantic tokens let a theme or an app's primary color change the component. | `primitive-token` |
 | `style={{ padding: 4 }}` | `className={cx(...)}` | Inline styles skip the tokens and the theme. | `inline-style` |
 | `<div onClick>` | `<Button onClick>` | A div can't be focused, has no role, and ignores Enter and Space. | `clickable-non-control` |
@@ -17,11 +18,18 @@ Each row is a habit of prototype code and what the production version does inste
 | `tabIndex={2}` | `tabIndex={0}` or source order | A positive value reorders the tab order of the whole page. | `positive-tabindex` |
 | Imports from an app or `prototypes/` | `./Icon`, `../../lib/cx` | Base components can't depend on one app or on throwaway code. | `self-contained` |
 | A component with no story | `Name.tsx` next to `Name.stories.tsx` | The story is what the accessibility check renders. No story, no check. | `story-required` |
+| `// ENG-1234 workaround`, `// see #42` | A comment that says why | Ticket numbers mean nothing to the next reader. Link tickets in the PR. | `comment-ticket` |
+| `// temporary`, `// for now`, `// no longer used` | The code as it is today | Dated words go stale the day they merge. History lives in git. | `comment-dated` |
+| `// This component simply…`, `// Note that…` | Fewer, shorter comments | Filler pads a comment without saying anything the code doesn't. | `comment-filler` |
 | Sample data inside the component (`const items = [...]`) | Data comes in through props | Hard-coded data means it was built for one screen. | Review |
 | Several near-copies (`CardNew`, `CardV2`, `CardOld`) | One component with a variant | Copies drift, and agents can't tell which one is current. | Review |
 | Props typed `any`, or one big `data` or `config` prop | Named, typed props | Loose props hide what the component needs and break silently. | Review |
 | A component that fetches its own data | A Base component that only renders | Fetching ties it to one app's API. | Review |
 | Layout built for one screen size | Works from a phone up | Prototypes are often only checked at the size they were demoed at. | Review |
+
+## Changes with a wide reach
+
+A change to a component that 3 or more files use reaches all of them. The PR template has an **Impact** section for that: list the callers and how you checked each one. CI (`scripts/check-impact.mjs`) fails the PR when that section is missing.
 
 ## Where prototype code lives
 

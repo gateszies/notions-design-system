@@ -31,7 +31,7 @@ Most of this library is written with AI agents, so the standards can't live only
 4. **On every PR.** CI runs the rules on the changed lines and annotates them, runs the rule tests and typecheck, then renders every story in both themes and runs axe on each.
 5. **Back into the docs.** When I tell an agent how I want something built, a Stop hook saves that direction to an inbox. The `update-kb` skill sorts the inbox, writes the standards worth keeping into the docs and skills, adds a rule when a script can check it, and opens a PR for me to approve. (The capture step is a keyword stub for now.)
 
-The rules: no arbitrary values, raw colors, primitive tokens, or inline styles; no click handlers or control roles on divs; no positive tabIndex; Base components stay self-contained; and every component has a story. Only new and changed lines are checked, so old code never blocks new work. When a rule is wrong for one line, the line says why: `// guardrail-ignore inline-style: grid area comes from props`.
+The rules: no arbitrary values, raw colors, primitive tokens, token names that don't exist, or inline styles; no click handlers or control roles on divs; no positive tabIndex; Base components stay self-contained; every component has a story; and comments don't cite tickets, use dated words like "for now", or pad. A PR that changes a component with 3 or more callers needs an Impact section. Only new and changed lines are checked, so old code never blocks new work. When a rule is wrong for one line, the line says why: `// guardrail-ignore inline-style: grid area comes from props`.
 
 ## How I work with agents here
 

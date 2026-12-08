@@ -22,7 +22,7 @@ Base design tokens and React components shared by alygates.com and my small apps
 
 - **While you edit:** a Claude Code hook runs the rules on each component file you change and sends you anything that breaks them.
 - **At commit:** `.githooks/pre-commit` runs the rules on the lines being added and blocks the commit.
-- **On the PR:** CI runs the rules on the changed lines with annotations, the rule tests, typecheck, and the story check.
+- **On the PR:** CI runs the rules on the changed lines with annotations, the tests, typecheck, and the story check. If you change a component with 3 or more callers, fill in the PR's **Impact** section or CI fails.
 
 - **After the session:** a Stop hook saves the directions you were given to `.claude/kb-inbox.jsonl`. The `update-kb` skill turns the ones worth keeping into docs, skills, and rules.
 

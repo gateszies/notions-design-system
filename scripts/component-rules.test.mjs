@@ -86,3 +86,16 @@ test("rules don't apply outside the component library", () => {
 test("comments can describe a pattern without tripping the rule", () => {
   assert.deepEqual(rules(COMP, `// Don't write p-[13px] here.`), []);
 });
+
+test("token names are looked up, so a plausible name that doesn't exist fails", () => {
+  assert.deepEqual(rules(COMP, `<div className="bg-surface-muted h-control-xl" />`), ["unknown-token"]);
+  assert.deepEqual(rules(COMP, `outline: var(--focus-ring-width) solid var(--color-focus);`), ["unknown-token"]);
+  assert.deepEqual(rules(COMP, `<div className="bg-surface-raised text-ink-subtle h-control-md rounded-full font-label font-bold text-sm" />`), []);
+});
+
+test("comments that cite tickets, go stale, or pad are caught", () => {
+  assert.deepEqual(rules(COMP, `// ENG-1234 workaround`), ["comment-ticket"]);
+  assert.deepEqual(rules(COMP, `const a = 1; // remove this for now`), ["comment-dated"]);
+  assert.deepEqual(rules(COMP, `/** This component is simply a wrapper. */`), ["comment-filler"]);
+  assert.deepEqual(rules(COMP, `/** Decorative by default. Give the control around it the accessible name. */`), []);
+});

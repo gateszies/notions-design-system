@@ -5,7 +5,59 @@
 //   // guardrail-ignore <rule-id>: <why this line is the exception>
 // An ignore without a reason is itself a violation.
 
+import { existsSync, readFileSync } from "node:fs";
+
 const PRIMITIVES = ["neutral", "poppy", "mist", "avocado", "cherry", "fern", "marigold"];
+
+// The token names that exist, read from the built token files. unknown-token looks
+// names up here instead of matching a pattern, so a plausible name that was never
+// defined fails right away.
+const ROOT = new URL("../", import.meta.url);
+const TOKEN_FILES = ["dist/tokens.css", "dist/theme.css", "src/styles.css"];
+
+export function loadTokens(files = TOKEN_FILES.map((f) => new URL(f, ROOT))) {
+  const names = new Set();
+  for (const file of files) {
+    if (!existsSync(file)) continue;
+    for (const m of readFileSync(file, "utf8").matchAll(/(--[\w-]+)\s*:/g)) names.add(m[1]);
+  }
+  return names;
+}
+
+let tokens;
+const known = (name) => (tokens ??= loadTokens()).has(name);
+
+const COLOR_ROOTS = /^(surface|ink|line|primary|danger|success|warning|accent|on|hover|pressed|selected|focus|backdrop)(-|$)/;
+const COLOR_UTILS = "bg|text|border|ring|outline|fill|stroke|divide|placeholder|caret|accent|decoration";
+const SIZE_UTILS = "size|h|w|min-h|min-w|max-h|max-w|p[xytrbl]?|m[xytrbl]?|gap(?:-[xy])?|inset|top|right|bottom|left|translate-[xy]";
+const FONT_WEIGHTS = /^(thin|extralight|light|normal|medium|semibold|bold|extrabold|black)$/;
+
+function unknownTokens(line) {
+  const misses = [];
+  for (const [, name] of line.matchAll(/var\((--[\w-]+)/g)) {
+    if (!name.startsWith("--tw-") && !known(name)) misses.push(`var(${name})`);
+  }
+  for (const m of line.matchAll(new RegExp(`(?<![\\w-])(${COLOR_UTILS})-([a-z][\\w-]*)`, "g"))) {
+    const value = m[2];
+    if (COLOR_ROOTS.test(value) && !known(`--color-${value}`)) misses.push(m[0]);
+  }
+  for (const m of line.matchAll(new RegExp(`(?<![\\w-])-?(?:${SIZE_UTILS})-((?:control|icon)-[\\w-]+)`, "g"))) {
+    if (!known(`--spacing-${m[1]}`)) misses.push(m[0]);
+  }
+  for (const m of line.matchAll(/(?<![\w-])rounded-(?:[tblrse]{1,2}-)?([a-z0-9]+)\b/g)) {
+    if (m[1] !== "none" && !known(`--radius-${m[1]}`)) misses.push(m[0]);
+  }
+  for (const m of line.matchAll(/(?<![\w-])font-([a-z]+)\b/g)) {
+    if (!FONT_WEIGHTS.test(m[1]) && !known(`--font-${m[1]}`)) misses.push(m[0]);
+  }
+  return misses.length ? misses : undefined;
+}
+
+// Words that date a comment, point at a tracker, or say nothing. Comments say why the
+// code is the way it is; history belongs in git and tickets belong in the PR.
+const TICKET = /\b[A-Z][A-Z0-9]+-\d+\b|(?:^|\s)#\d+\b|\b(?:jira|linear|ticket)\b/i;
+const DATED = /\b(?:for now|temporar(?:y|ily)|recently|no longer|used to|old way|new way|at the moment|as of now|this sprint|until we|will be removed|soon)\b/i;
+const FILLER = /\b(?:simply|basically|obviously|clearly|note that|as you can see|it's worth noting|in order to|this (?:function|component|code|hook) (?:is|does|will))\b/i;
 
 /** `applies(path)` limits a rule to some files. */
 export const lineRules = [
@@ -62,6 +114,33 @@ export const lineRules = [
     },
     message: (hit) => `Imports \`${hit}\` from outside the library. Base components only import other Base components and src/lib, so any app can use them.`,
   },
+  {
+    id: "unknown-token",
+    applies: (path) => isComponent(path),
+    test: unknownTokens,
+    message: (hits) => `${hits.map((h) => `\`${h}\``).join(", ")} ${hits.length === 1 ? "isn't a token" : "aren't tokens"}. Check the name in dist/theme.css or dist/tokens.css, or add the token in tokens/.`,
+  },
+  {
+    id: "comment-ticket",
+    on: "comment",
+    applies: (path) => isComponent(path) || isStory(path),
+    test: (comment) => comment.match(TICKET)?.[0].trim(),
+    message: (hit) => `Comment cites \`${hit}\`. Say why the code is this way; link tickets in the PR, not the code.`,
+  },
+  {
+    id: "comment-dated",
+    on: "comment",
+    applies: (path) => isComponent(path) || isStory(path),
+    test: (comment) => comment.match(DATED)?.[0],
+    message: (hit) => `Comment says \`${hit}\`, which goes stale. Describe the code as it is; history lives in git.`,
+  },
+  {
+    id: "comment-filler",
+    on: "comment",
+    applies: (path) => isComponent(path) || isStory(path),
+    test: (comment) => comment.match(FILLER)?.[0],
+    message: (hit) => `Comment filler \`${hit}\`. Cut it, or cut the comment if the code already says it.`,
+  },
 ];
 
 export const fileRules = [
@@ -103,7 +182,9 @@ export function checkFile(path, source, { lines = null, allFiles = new Set() } =
 
     for (const rule of lineRules) {
       if (rule.id === ignored || !rule.applies(path)) continue;
-      const hit = rule.test(stripComment(line));
+      const input = rule.on === "comment" ? commentText(line) : stripComment(line);
+      if (!input) continue;
+      const hit = rule.test(input);
       if (hit) findings.push({ rule: rule.id, path, line: lineNo, message: rule.message(hit) });
     }
   });
@@ -120,6 +201,13 @@ export function checkFile(path, source, { lines = null, allFiles = new Set() } =
 
 export function formatFindings(findings) {
   return findings.map((f) => `✗ ${f.path}:${f.line}  ${f.rule}\n    ${f.message}`).join("\n");
+}
+
+function commentText(line) {
+  if (IGNORE.test(line)) return "";
+  const trimmed = line.trimStart();
+  if (trimmed.startsWith("//") || trimmed.startsWith("*") || trimmed.startsWith("/*")) return trimmed.replace(/^(\/\/|\/\*\*?|\*\/?)\s?/, "");
+  return line.match(/\s\/\/\s(.*)$/)?.[1] ?? "";
 }
 
 // Comments can mention a rule's pattern (like the examples above) without breaking it.
