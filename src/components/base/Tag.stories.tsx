@@ -11,3 +11,4 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+export const Success: Story = { args: { tone: "success", label: "row", children: "Done" } };
