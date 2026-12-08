@@ -4,8 +4,7 @@ import { Icon } from "./Icon";
 
 const tones = {
   neutral: "bg-surface-raised",
-  // TODO ENG-12: success is the only status tone for now
-  success: "bg-success-muted text-[11px]",
+  success: "bg-success-subtle",
 } as const;
 
 export type TagProps = HTMLAttributes<HTMLSpanElement> & {
