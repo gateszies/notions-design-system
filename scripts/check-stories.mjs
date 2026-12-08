@@ -3,8 +3,6 @@
 //
 //   npm run build-storybook && node scripts/check-stories.mjs
 //   node scripts/check-stories.mjs --story base-button--primary   (one story)
-//
-// Every violation fails the run. There is no list of known issues to skip.
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";

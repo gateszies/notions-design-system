@@ -7,7 +7,7 @@
 
 const PRIMITIVES = ["neutral", "poppy", "mist", "avocado", "cherry", "fern", "marigold"];
 
-/** Rules that look at one line at a time. `applies(path)` limits a rule to some files. */
+/** `applies(path)` limits a rule to some files. */
 export const lineRules = [
   {
     id: "arbitrary-value",
@@ -64,7 +64,6 @@ export const lineRules = [
   },
 ];
 
-/** Rules that look at a whole file. They get the set of files in the repo. */
 export const fileRules = [
   {
     id: "story-required",
@@ -119,7 +118,6 @@ export function checkFile(path, source, { lines = null, allFiles = new Set() } =
   return findings;
 }
 
-/** Formats findings for a terminal or an agent. */
 export function formatFindings(findings) {
   return findings.map((f) => `✗ ${f.path}:${f.line}  ${f.rule}\n    ${f.message}`).join("\n");
 }
