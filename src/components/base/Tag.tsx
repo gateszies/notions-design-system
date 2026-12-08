@@ -2,7 +2,6 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { cx } from "../../lib/cx";
 
 export type TagProps = HTMLAttributes<HTMLSpanElement> & {
-  /** Short label in the label font, like "size". */
   label: string;
   children: ReactNode;
 };

@@ -22,7 +22,6 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: keyof typeof variants;
   size?: keyof typeof sizes;
   icon?: IconName;
-  /** Which side of the label the icon sits on. */
   iconPosition?: "start" | "end";
   children: ReactNode;
 };

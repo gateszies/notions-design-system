@@ -7,11 +7,9 @@ const meta = {
   component: Switch,
   args: { label: "Keep screen on", checked: false, onCheckedChange: () => {} },
   argTypes: {
-    // A handler, not something to set from the controls panel.
     onCheckedChange: { table: { disable: true } },
   },
   render: function Render(args) {
-    // Keeps the switch and the "checked" control in sync both ways.
     const [{ checked }, updateArgs] = useArgs<{ checked: boolean }>();
     return <Switch {...args} checked={checked} onCheckedChange={(next) => updateArgs({ checked: next })} />;
   },

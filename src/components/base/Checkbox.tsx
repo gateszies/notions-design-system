@@ -3,7 +3,6 @@ import { cx } from "../../lib/cx";
 import { Icon } from "./Icon";
 
 export type CheckboxProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & {
-  /** Visible label. Clicking it toggles the checkbox. */
   label: ReactNode;
 };
 
