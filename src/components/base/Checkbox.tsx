@@ -7,7 +7,12 @@ export type CheckboxProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type"> 
   label: ReactNode;
 };
 
-/** A native checkbox, styled. Keeps keyboard and screen reader behavior for free. */
+/**
+ * A native checkbox, styled. Keeps keyboard and screen reader behavior for free.
+ *
+ * Keyboard: Tab moves focus to it, Space toggles it. Enter does not toggle a
+ * checkbox (native or ARIA); inside a form, Enter submits the form instead.
+ */
 export function Checkbox({ label, id, className, disabled, ...props }: CheckboxProps) {
   const autoId = useId();
   const inputId = id ?? autoId;

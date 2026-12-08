@@ -10,12 +10,12 @@ const sizes = {
 
 export type IconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" | "aria-label"> & {
   icon: IconName;
-  /** Required: the accessible name, since there's no visible text. */
-  label: string;
+  /** Required: the accessible name screen readers announce, since there's no visible text. Also shown as a tooltip. */
+  "aria-label": string;
   size?: keyof typeof sizes;
 };
 
-export function IconButton({ icon, label, size = "md", type = "button", className, ...props }: IconButtonProps) {
+export function IconButton({ icon, "aria-label": label, size = "md", type = "button", className, ...props }: IconButtonProps) {
   return (
     <button
       type={type}
