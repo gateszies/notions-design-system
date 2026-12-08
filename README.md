@@ -16,19 +16,20 @@ In sewing, notions are the small parts that finish a garment like buttons, zippe
 | `dist/` | The built CSS that apps import: `tokens.css` and `theme.css`. |
 | `src/components/base/` | Base components: Button, IconButton, Checkbox, Switch, Tag, Icon. One job each. |
 | `scripts/` | The token build, the component rules check, and the story and accessibility check. |
-| `docs/` | Copy and avoid, the Base checklist, and the accessibility checklist. |
-| `AGENTS.md`, `.claude/` | What AI agents read before working here, a hook, and two skills. |
+| `docs/` | How to catch prototype code, the Base checklist, and the accessibility checklist. |
+| `AGENTS.md`, `.claude/` | What AI agents read before working here, two hooks, and three skills. |
 
 Components that only one product needs live in that product's repo, not here.
 
 ## Guardrails
 
-Most of this library is written with AI agents, so the standards can't live only in my head or in review comments. They're written down, then checked at three points:
+Most of this library is written with AI agents, so the standards can't live only in my head or in review comments. They're written down, then checked at every step, and what I decide along the way goes back into the docs:
 
-1. **Written down.** [`docs/copy-and-avoid.md`](docs/copy-and-avoid.md) says what to copy, what to avoid, and why. [`AGENTS.md`](AGENTS.md) sends agents there first.
+1. **Written down.** [`docs/prototype-code.md`](docs/prototype-code.md) lists the habits of prototype code, what production code does instead, and which rule catches each. [`AGENTS.md`](AGENTS.md) sends agents there first.
 2. **While the agent works.** A Claude Code hook runs the rules on every component file the agent edits and sends the violations straight back, so it fixes them in the same step.
 3. **Before a commit.** A pre-commit hook runs the same rules on the lines being added and blocks the commit if any break.
 4. **On every PR.** CI runs the rules on the changed lines and annotates them, runs the rule tests and typecheck, then renders every story in both themes and runs axe on each.
+5. **Back into the docs.** When I tell an agent how I want something built, a Stop hook saves that direction to an inbox. The `update-kb` skill sorts the inbox, writes the standards worth keeping into the docs and skills, adds a rule when a script can check it, and opens a PR for me to approve. (The capture step is a keyword stub for now.)
 
 The rules: no arbitrary values, raw colors, primitive tokens, or inline styles; no click handlers or control roles on divs; no positive tabIndex; Base components stay self-contained; and every component has a story. Only new and changed lines are checked, so old code never blocks new work. When a rule is wrong for one line, the line says why: `// guardrail-ignore inline-style: grid area comes from props`.
 

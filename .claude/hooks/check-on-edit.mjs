@@ -31,6 +31,6 @@ if (findings.length === 0) process.exit(0);
 console.log(
   JSON.stringify({
     decision: "block",
-    reason: `This edit breaks the Notions component rules. Fix these before moving on (docs/copy-and-avoid.md explains each):\n${formatFindings(findings)}`,
+    reason: `This edit breaks the Notions component rules. Fix these before moving on (docs/prototype-code.md explains each):\n${formatFindings(findings)}`,
   }),
 );

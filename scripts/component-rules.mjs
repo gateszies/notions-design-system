@@ -1,5 +1,5 @@
 // The component rules for Notions Base components. Each rule has a row in
-// docs/copy-and-avoid.md that explains why it exists.
+// docs/prototype-code.md that explains why it exists.
 //
 // To skip a rule on one line, put this on the line or the line above, with a reason:
 //   // guardrail-ignore <rule-id>: <why this line is the exception>

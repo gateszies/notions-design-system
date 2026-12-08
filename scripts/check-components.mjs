@@ -59,7 +59,7 @@ if (github) {
 const checked = paths.filter((p) => p.startsWith("src/components/")).length;
 if (findings.length) {
   console.log(formatFindings(findings));
-  console.log(`\n${findings.length} component rule ${findings.length === 1 ? "violation" : "violations"} in ${checked} ${checked === 1 ? "file" : "files"}. docs/copy-and-avoid.md explains each rule.`);
+  console.log(`\n${findings.length} component rule ${findings.length === 1 ? "violation" : "violations"} in ${checked} ${checked === 1 ? "file" : "files"}. docs/prototype-code.md explains each rule.`);
   process.exit(1);
 }
 console.log(`Component rules: ${checked} ${checked === 1 ? "file" : "files"} checked, all clear.`);

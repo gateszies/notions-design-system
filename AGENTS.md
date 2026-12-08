@@ -10,7 +10,7 @@ Base design tokens and React components shared by alygates.com and my small apps
 
 ## Rules
 
-- Read `docs/copy-and-avoid.md` before writing a component.
+- Read `docs/prototype-code.md` before writing a component. Never copy or extend prototype code.
 - Semantic token utilities only: `bg-surface-raised`, `text-ink-subtle`, `h-control-md`. No arbitrary values, raw colors, primitive tokens, or inline styles.
 - The real HTML element for each control. Never `<div onClick>` or `<div role="button">`.
 - Base components import only other Base components and `src/lib`.
@@ -23,5 +23,7 @@ Base design tokens and React components shared by alygates.com and my small apps
 - **While you edit:** a Claude Code hook runs the rules on each component file you change and sends you anything that breaks them.
 - **At commit:** `.githooks/pre-commit` runs the rules on the lines being added and blocks the commit.
 - **On the PR:** CI runs the rules on the changed lines with annotations, the rule tests, typecheck, and the story check.
+
+- **After the session:** a Stop hook saves the directions you were given to `.claude/kb-inbox.jsonl`. The `update-kb` skill turns the ones worth keeping into docs, skills, and rules.
 
 If a rule is wrong for one line, add `// guardrail-ignore <rule>: <reason>`. Don't turn off a rule or skip the hook.
