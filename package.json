@@ -21,7 +21,14 @@
     "build:tokens": "node scripts/build-tokens.mjs",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build -o storybook-static --quiet",
-    "typecheck": "tsc --noEmit"
+    "check:components": "node scripts/check-components.mjs",
+    "check:stories": "node scripts/check-stories.mjs",
+    "check:impact": "node scripts/check-impact.mjs",
+    "kb:inbox": "node scripts/kb-decisions.mjs --list",
+    "test": "node --test --test-reporter=spec scripts/*.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run check:components && npm test && npm run typecheck",
+    "prepare": "git config core.hooksPath .githooks || true"
   },
   "engines": {
     "node": ">=20"
@@ -35,6 +42,8 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "axe-core": "^4.14.1",
+    "playwright": "1.63.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "storybook": "^11.0.3",

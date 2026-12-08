@@ -1,0 +1,8 @@
+#!/bin/sh
+# Blocks a commit that adds component rule violations, whether a person or an agent wrote it.
+# Installed by `npm install` (the prepare script points git at .githooks).
+node scripts/check-components.mjs --staged || {
+  echo ""
+  echo "Commit blocked. Fix the lines above, or add a guardrail-ignore comment with a reason."
+  exit 1
+}
