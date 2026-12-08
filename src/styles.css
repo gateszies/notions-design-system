@@ -1,0 +1,9 @@
+@import "tailwindcss";
+@import "../dist/tokens.css";
+@import "../dist/theme.css";
+
+/* Focus ring built from the focus tokens, so every control shows the same one. */
+@utility focus-ring {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
