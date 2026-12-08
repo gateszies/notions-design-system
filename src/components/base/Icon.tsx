@@ -20,7 +20,6 @@ const paths = {
 
 export type IconName = keyof typeof paths;
 
-/** Every icon name, for pickers and Storybook controls. */
 export const ICONS = Object.keys(paths) as IconName[];
 
 const sizes = { sm: "size-icon-sm", md: "size-icon-md", lg: "size-icon-lg" } as const;
