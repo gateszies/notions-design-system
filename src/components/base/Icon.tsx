@@ -14,11 +14,14 @@ const paths = {
     </>
   ),
   list: <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />,
-  moon: <path d="M20 14.5A8 8 0 119.5 4a6.5 6.5 0 0010.5 10.5z" />,
+  moon: <path d="M20 14.5A8 8 0 119.5 4a6.5 6.5 0 0010.5 10.5z" fill="currentColor" />,
   trash: <path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3" />,
 } as const;
 
 export type IconName = keyof typeof paths;
+
+/** Every icon name, for pickers and Storybook controls. */
+export const ICONS = Object.keys(paths) as IconName[];
 
 const sizes = { sm: "size-icon-sm", md: "size-icon-md", lg: "size-icon-lg" } as const;
 
